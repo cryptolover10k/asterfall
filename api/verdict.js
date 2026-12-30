@@ -1,4 +1,7 @@
 // GET /api/verdict?mint=<baseMint>  (or ?pool=<poolAddress>)
+// Devnet: ?network=devnet&mint=<baseMint>[&pool=<poolAddress>&name=&symbol=]
+// reads the same on-chain state from devnet RPC (no mainnet enrichment
+// sources exist there; holders are labelled unavailable, never invented).
 // Verdict core is on-chain: official Meteora DBC SDK over RPC.
 // Enrichment (labelled in the response): Meteora datapi identity lookup,
 // DexScreener price/txns, RugCheck holders, DBC Flow dev-sell index.
@@ -51,11 +54,15 @@ export default async function handler(req, res) {
   if (!B58.test(mint) && !B58.test(poolParam)) {
     return res.status(400).json({ error: 'Paste a Solana token mint (or DBC pool address) to get a verdict.' });
   }
-  const cacheKey = mint || poolParam;
+  const network = req.query.network === 'devnet' ? 'devnet' : 'mainnet';
+  const cacheKey = `${network}:${mint || poolParam}`;
   const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < CACHE_MS) {
     res.setHeader('x-asterfall-cache', 'hit');
     return res.status(200).json(hit.body);
+  }
+  if (network === 'devnet') {
+    return devnetVerdict(req, res, mint, poolParam, cacheKey);
   }
 
   const sources = [];
@@ -246,6 +253,101 @@ export default async function handler(req, res) {
       error: rateLimited
         ? 'The public Solana RPC is rate-limiting right now. Wait a few seconds and try again — verdicts are cached once read.'
         : `Could not read this launch: ${msg.slice(0, 160)}`,
+    });
+  }
+}
+
+// Devnet verdict for launches created on /launch. Same on-chain decode via
+// the official SDK, against devnet RPC. Mainnet enrichment (RugCheck,
+// DexScreener, DBC Flow) does not index devnet, so holders/activity are
+// null and labelled — the verdict degrades honestly. Quote is wrapped SOL
+// for Asterfall devnet launches (9 decimals).
+const DEVNET_RPC_URL = 'https://api.devnet.solana.com';
+async function devnetVerdict(req, res, mint, poolParam, cacheKey) {
+  const partial = [
+    'Devnet launch — no real funds. Holder concentration and trade activity are not indexed on devnet; this verdict reads curve, fee and creator only.',
+  ];
+  try {
+    const rpc = createSolanaRpc(DEVNET_RPC_URL);
+    const client = new DynamicBondingCurveClient(rpc);
+    let virtualPool = null;
+    let poolAddress = poolParam || null;
+    if (poolAddress) {
+      virtualPool = await client.state.getPool(address(poolAddress)).catch(() => null);
+    }
+    if (!virtualPool && mint) {
+      const found = await client.state.getPoolByBaseMint(address(mint)).catch(() => null);
+      virtualPool = Array.isArray(found) ? found[0] : found;
+      poolAddress = virtualPool?.address || virtualPool?.publicKey || poolAddress;
+    }
+    if (!virtualPool?.poolState) {
+      return res.status(404).json({
+        error: 'No devnet DBC pool found for that mint yet. If you just launched, wait a few seconds and try again.',
+      });
+    }
+    const ps = virtualPool.poolState;
+    const config = await client.state.getPoolConfig(ps.config);
+    if (!config) return res.status(502).json({ error: 'Devnet pool config could not be read. Try again in a minute.' });
+
+    const reserve = Number(ps.quoteReserve) / 1e9;
+    const threshold = Number(config.migrationQuoteThreshold) / 1e9;
+    const progressPct = threshold > 0 ? Math.min(100, (reserve / threshold) * 100) : 0;
+    const migrated = Number(ps.isMigrated) === 1 || Number(ps.migrationProgress) >= 3;
+    const currentPoint = await getCurrentPoint(rpc, config.activationType).catch(() => null);
+    const elapsed = currentPoint != null ? Number(currentPoint) - Number(ps.activationPoint) : 0;
+    const scheduler = currentFee(config.poolFees.baseFee, elapsed);
+    const fee = { ...scheduler, feeNowPct: scheduler.feeNowPct };
+    fee.decaying = scheduler.decaying && fee.feeNowPct > scheduler.feeEndPct + 0.5;
+
+    const verdict = decideVerdict({
+      migrated, progressPct, fee,
+      top10Pct: null, largestPct: null, creatorHoldingPct: null,
+      devSells: null, ageMinutes: null, buysH1: null, sellsH1: null,
+    });
+
+    const dev = (kind, a) => `https://solscan.io/${kind}/${a}?cluster=devnet`;
+    const receipts = [
+      ...(poolAddress ? [{ label: 'DBC pool account (devnet)', url: dev('account', poolAddress) }] : []),
+      { label: 'Token mint (devnet)', url: dev('token', ps.baseMint || mint) },
+      { label: 'Creator wallet (devnet)', url: dev('account', ps.creator) },
+      { label: 'Pool config (devnet)', url: dev('account', ps.config) },
+    ];
+    const body = {
+      network: 'devnet',
+      fetchedAt: new Date().toISOString(),
+      token: {
+        mint: ps.baseMint || mint,
+        name: String(req.query.name || 'Devnet launch').slice(0, 32),
+        symbol: String(req.query.symbol || '').toUpperCase().slice(0, 10),
+        pool: poolAddress, creator: ps.creator, config: ps.config,
+        quoteSymbol: 'SOL', priceUsd: null, createdAt: null,
+      },
+      curve: { reserve, threshold, progressPct, migrated, migrationProgress: Number(ps.migrationProgress) },
+      fee: {
+        nowPct: fee.feeNowPct, startPct: scheduler.feeStartPct, endPct: scheduler.feeEndPct,
+        decaying: fee.decaying, schedulerConfigured: scheduler.periodsTotal > 0,
+        collectFeeMode: Number(config.collectFeeMode),
+        dynamicFee: Number(config.poolFees.dynamicFee?.initialized || 0) === 1,
+        source: 'fee config schedule (devnet)',
+        pointsToFloor: fee.decaying ? scheduler.pointsToFloor : null,
+        activationType: Number(config.activationType),
+      },
+      holders: { top10Pct: null, largestPct: null, totalHolders: null, creatorHoldingPct: null },
+      activity: { buysH1: null, sellsH1: null, devSells: null, snipers: null, ageMinutes: null },
+      verdict, receipts,
+      sources: ['Solana devnet RPC + official Meteora DBC SDK (curve, reserve, fee config, creator)'],
+      partial,
+    };
+    cache.set(cacheKey, { at: Date.now(), body });
+    res.setHeader('cache-control', 'public, s-maxage=15, stale-while-revalidate=30');
+    return res.status(200).json(body);
+  } catch (e) {
+    const msg = String(e.message || e);
+    const rateLimited = /429|rate limit|too many/i.test(msg);
+    return res.status(rateLimited ? 429 : 502).json({
+      error: rateLimited
+        ? 'The devnet RPC is rate-limiting right now. Wait a few seconds and try again.'
+        : `Could not read this devnet launch: ${msg.slice(0, 160)}`,
     });
   }
 }

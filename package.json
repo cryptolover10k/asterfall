@@ -4,7 +4,7 @@
   "description": "Asterfall — Launch Vigil. Forensic verdicts for Meteora Dynamic Bonding Curve launches.",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/verdict.test.mjs"
+    "test": "node --test test/verdict.test.mjs test/launch.test.mjs"
   },
   "keywords": [],
   "author": "",

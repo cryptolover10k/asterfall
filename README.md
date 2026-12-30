@@ -44,6 +44,10 @@ Team GovMind. I built this alone.
   silently filled in.
 - **Receipts.** Pool account, mint, creator wallet, pool config, quote
   vault, and recent pool transactions, all linked to Solscan.
+- **Devnet launch page (`/launch`).** I added a clearly labelled devnet
+  rehearsal: connect a wallet, name a token, and launch it on a real
+  Meteora DBC curve on Solana devnet — no real funds — then get
+  Asterfall's verdict on your own launch in one tap. See below.
 
 ## How verdicts work
 
@@ -72,6 +76,37 @@ denominator. The headline fee comes from a live `swapQuote2` quote for a
 percentage is `(tradingFee + protocolFee) / (output + tradingFee +
 protocolFee)`. Getting that wrong produces nonsense fees over 100%; it is
 the easiest bug to ship, so I tested against real pools.
+
+## Devnet launch (`/launch`)
+
+**Devnet only — no real funds.** I built `/launch` so anyone can rehearse
+the full DBC flow before risking a mainnet launch:
+
+1. Connect Phantom (or another injected Solana wallet) and switch it to
+   Devnet so balances display correctly. The page sends the transaction
+   to devnet itself, so it cannot land on mainnet.
+2. Get free devnet SOL from the Solana faucet (about 0.25 SOL covers
+   account rent and fees; request 1).
+3. Name the token. The curve is fixed for rehearsal: 1 billion supply,
+   6 decimals, immutable authority, fixed 1% base fee, small
+   10 → 100 SOL market-cap curve so graduation is reachable.
+4. Sign once. One transaction creates the DBC config, the mint (metadata
+   served from `/api/metadata`) and the pool, built with Meteora's
+   official SDK v3 (`buildCurveWithMarketCap` → `createConfigAndPool`).
+   Kit instructions are converted to web3.js instructions for the
+   wallet; the ephemeral config/mint keypairs are generated in the
+   browser, co-sign that one transaction, and are discarded. The
+   transaction is simulated on devnet before the wallet is asked to
+   sign, so config errors surface in plain words.
+5. One tap fetches the verdict for your own launch
+   (`/api/verdict?network=devnet&mint=…`), decoded from devnet chain
+   state with Solscan devnet receipts.
+
+Honest limits of the launch page: devnet SOL and the token are
+worthless; holder/trade enrichment does not index devnet, so a devnet
+verdict reads curve, fee and creator only and says so. I never ask for
+a seed phrase or private key, I hold no custody, and there is no
+mainnet launch button — there will not be one.
 
 ## Data sources
 
@@ -104,15 +139,16 @@ state, not scraped from a launchpad page.
   30–60 seconds and degrade to labelled partial verdicts; setting
   `SOLANA_RPC_URL` (e.g. a Helius URL) in the deployment environment
   raises the ceiling. No key is needed to run Asterfall.
-- No wallet connection, no custody, no trading. Asterfall only reads.
-  A devnet launch page is planned as a separate, clearly labelled step;
-  there is no mainnet launch button and there will not be one.
+- On mainnet, no wallet connection, no custody, no trading — Asterfall
+  only reads. The only wallet connection is `/launch`, devnet-only and
+  labelled everywhere; there is no mainnet launch button and there will
+  not be one.
 
 ## Run it
 
 ```bash
 npm install
-npm test          # 22 verdict scenario tests
+npm test          # 22 verdict scenario tests + 6 devnet launch helper tests
 npx vercel dev    # or any static host + the two functions in api/
 ```
 
@@ -123,10 +159,13 @@ Environment (optional): `SOLANA_RPC_URL` or `HELIUS_RPC_URL`. See
 
 ```
 index.html        the page (mobile-first, verdict above the fold)
-api/verdict.js    mint → on-chain verdict with receipts
+launch.html       devnet launch page (/launch, no real funds)
+api/verdict.js    mint → on-chain verdict with receipts (mainnet + devnet)
 api/launches.js   live-launch picker (discovery only)
+api/metadata.js   token metadata JSON for devnet launches
 lib/verdict.js    pure verdict + fee-scheduler logic
-test/             scenario tests for the verdict logic
+lib/launch.js     pure devnet launch helpers (validation, errors, links)
+test/             scenario tests for verdict + launch logic
 ```
 
 ## License

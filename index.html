@@ -79,6 +79,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:v
     <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4c5 1 9 4 11.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/><path d="M5.5 3.5c4.6 1.2 8.4 4.2 10.7 8.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><path d="M17.8 12.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5z" fill="currentColor"/></svg></div>
     <div><div class="name">Asterfall</div><div class="sub">Launch Vigil</div></div>
     <div class="pill">Meteora DBC</div>
+    <a class="pill" href="/launch" style="margin-left:0;text-decoration:none;color:var(--gold);border-color:var(--gold)">Launch on devnet</a>
   </header>
 
   <h1>Every launch is a falling star.</h1>
@@ -109,7 +110,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:v
   <section>
     <h2>Honest limits</h2>
     <p>I read the curve, reserve, fee config and creator directly from Solana through Meteora's official DBC SDK. Holder concentration comes from RugCheck with pool vaults excluded; price and hourly buys/sells from DexScreener; creator-sell counts from a third-party DBC index with a recent window only. Every verdict lists its sources and fetch time, and anything I could not read is labelled unavailable — never filled in.</p>
-    <p>A verdict is a reading of the launch's current shape, not a prediction and not financial advice. Most Meteora launches use a fixed fee, so the decaying-fee warning only fires when a launch actually configured a fee scheduler. There is no baseline percentile yet: I would rather ship without one than fake a sample. No wallet connection, no custody, no trading — Asterfall only reads.</p>
+    <p>A verdict is a reading of the launch's current shape, not a prediction and not financial advice. Most Meteora launches use a fixed fee, so the decaying-fee warning only fires when a launch actually configured a fee scheduler. There is no baseline percentile yet: I would rather ship without one than fake a sample. On mainnet Asterfall only reads — no wallet connection, no custody, no trading. The one place a wallet connects is <a href="/launch" style="color:var(--gold)">/launch</a>, a clearly labelled devnet rehearsal with no real funds; there is no mainnet launch button.</p>
   </section>
 
   <footer>

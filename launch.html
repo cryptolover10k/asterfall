@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch on devnet — Asterfall Launch Vigil</title>
+<meta name="description" content="Launch a token on a Meteora Dynamic Bonding Curve on Solana devnet — no real funds — then get Asterfall's verdict on your own launch.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4c5 1 9 4 11.5 9' stroke='%23b7791f' stroke-width='1.8' fill='none' stroke-linecap='round' opacity='.5'/%3E%3Cpath d='M17.8 12.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5z' fill='%23b7791f'/%3E%3C/svg%3E">
+<style>
+:root{--gold:#b7791f;--goldbg:#fdf3e0;--green:#177245;--greenbg:#e6f4ec;--red:#b3261e;--redbg:#fdecea;
+--ink:#1c1a17;--muted:#6b665e;--line:#e6e1d8;--surface:#fffdf9;--bg:#faf7f1;--mutedbg:#f1ece2}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);flex:none}
+.name{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{font-size:11.5px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+.pill{margin-left:auto;font-size:12px;font-weight:650;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--goldbg)}
+h1{font-size:30px;line-height:1.18;letter-spacing:-.02em;margin:22px 0 8px}
+.lede{color:var(--muted);margin:0 0 18px;font-size:16.5px}
+.banner{border:1px solid var(--gold);background:var(--goldbg);border-radius:12px;padding:12px 14px;font-size:14.5px;margin:0 0 18px}
+.steps{display:grid;gap:10px;margin:0 0 18px}
+.step{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:13px 15px;display:flex;gap:12px;align-items:flex-start}
+.num{width:26px;height:26px;border-radius:50%;background:var(--mutedbg);color:var(--muted);font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.step.done .num{background:var(--greenbg);color:var(--green)}
+.step b{display:block;font-size:15.5px}
+.step span{color:var(--muted);font-size:14px}
+.step a{color:var(--gold)}
+label{display:block;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+button.go{width:100%;padding:14px 18px;border-radius:11px;border:1px solid var(--gold);background:var(--gold);color:#fff;font-size:16px;font-weight:650;cursor:pointer;margin-top:18px}
+button.go:disabled{opacity:.55;cursor:wait}
+button.ghost{width:100%;padding:13px 18px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px}
+.status{margin:16px 0 0;color:var(--muted);font-size:14.5px;min-height:1.4em;white-space:pre-wrap;word-break:break-word}
+.status.err{color:var(--red)}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px;margin-top:14px}
+.card h2{font-size:19px;margin:0 0 8px}
+.kv{font-size:14px;line-height:1.9;word-break:break-all}
+.kv b{color:var(--muted);font-weight:600}
+.card a{color:var(--gold);text-decoration:none}
+.card a:hover{text-decoration:underline}
+.verdict{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:13px 14px;margin-top:12px}
+.verdict.graduation{background:var(--greenbg)}.verdict.wait{background:var(--goldbg)}.verdict.burnout{background:var(--redbg)}
+.dot{width:13px;height:13px;border-radius:50%;margin-top:5px;flex:none}
+.graduation .dot{background:var(--green)}.wait .dot{background:var(--gold)}.burnout .dot{background:var(--red)}
+.vtitle{font-size:19px;font-weight:700;line-height:1.25}
+.vwhy{font-size:14.5px;color:#45413a;margin-top:3px}
+.bar{height:9px;border-radius:999px;background:var(--mutedbg);margin:16px 0 6px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.barlab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.meta{font-size:12.5px;color:var(--muted);margin-top:13px;line-height:1.6}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px;line-height:1.65}
+footer a{color:var(--gold)}
+@media(max-width:480px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4c5 1 9 4 11.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/><path d="M5.5 3.5c4.6 1.2 8.4 4.2 10.7 8.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><path d="M17.8 12.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5z" fill="currentColor"/></svg></div>
+    <div><div class="name">Asterfall</div><div class="sub">Launch Vigil</div></div>
+    <div class="pill">Devnet — no real funds</div>
+  </header>
+
+  <h1>Launch your own falling star.</h1>
+  <p class="lede">Name a token, launch it on a real Meteora Dynamic Bonding Curve on <b>Solana devnet</b>, then Asterfall reads your own launch back to you — curve, fee and receipts.</p>
+
+  <p class="banner"><b>Devnet only — no real funds.</b> This page builds one devnet transaction and your wallet signs it in your browser. Asterfall never asks for a seed phrase or private key, and there is no mainnet launch button. Devnet SOL is free and worthless; the token you launch is a rehearsal.</p>
+
+  <div class="steps">
+    <div class="step" id="step-connect"><div class="num">1</div><div><b>Connect your wallet</b><span id="connect-note">Phantom or another injected Solana wallet. In Phantom, switch the network to Devnet (Settings → Developer Settings) so your balance and token display match. The transaction itself is sent to devnet by this page either way — it cannot land on mainnet.</span></div></div>
+    <div class="step" id="step-fund"><div class="num">2</div><div><b>Get free devnet SOL</b><span id="fund-note">You need about 0.25 devnet SOL for account rent and fees. <a href="https://faucet.solana.com/" target="_blank" rel="noopener">Open the Solana faucet</a>, paste your wallet address, request 1 SOL.</span></div></div>
+    <div class="step"><div class="num">3</div><div><b>Name your token</b><span>Fixed 1% curve fee, 1 billion supply, small devnet curve (10 → 100 SOL market cap) so graduation is reachable in rehearsal.</span></div></div>
+    <div class="step"><div class="num">4</div><div><b>Sign once, get your verdict</b><span>One wallet signature creates the config, mint and pool. Then one tap reads your launch on-chain.</span></div></div>
+  </div>
+
+  <button class="ghost" id="connect" type="button">Connect wallet (devnet)</button>
+
+  <label for="tname">Token name</label>
+  <input id="tname" value="Asterfall Test Star" maxlength="32" autocomplete="off">
+  <label for="tsym">Symbol</label>
+  <input id="tsym" value="ASTAR" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
+
+  <button class="go" id="launch" type="button">Launch on devnet — no real funds</button>
+  <p class="status" id="status" role="status"></p>
+  <div id="result"></div>
+
+  <footer>
+    I built Asterfall alone for Meteora Shipmas. Team GovMind.<br>
+    <a href="/">← Back to mainnet verdicts</a> · Launch uses Meteora's official DBC SDK against Solana devnet. Devnet only — no real funds, no custody, no seed phrases, ever.
+  </footer>
+</div>
+
+<script type="module">
+// Helpers mirror lib/launch.js (unit-tested there); inlined so this page
+// has no static-file dependency beyond itself.
+const DEVNET_RPC = 'https://api.devnet.solana.com';
+const MIN_BALANCE_SOL = 0.25;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const solscan = (kind, v) => `https://solscan.io/${kind}/${v}?cluster=devnet`;
+
+function setStatus(msg, isErr = false) {
+  $('status').className = 'status' + (isErr ? ' err' : '');
+  $('status').textContent = msg;
+}
+function friendlyError(err) {
+  const msg = String(err?.message || err || '');
+  if (err?.code === 4001 || /reject|denied|cancel/i.test(msg)) return 'You rejected the signature in your wallet. Nothing was launched and nothing was spent. Tap Launch again when ready.';
+  if (/insufficient|lamports|rent/i.test(msg)) return 'Not enough devnet SOL for rent and fees. Get 1 free devnet SOL from the faucet (step 2), wait a few seconds, then try again.';
+  if (/blockhash|expired/i.test(msg)) return 'The transaction expired before it landed (devnet blockhashes are short-lived). Nothing was launched — tap Launch again.';
+  if (/failed to fetch|network|429|rate/i.test(msg)) return 'The devnet RPC did not answer (it rate-limits). Wait a few seconds and tap Launch again.';
+  return `Launch failed: ${msg.slice(0, 220) || 'unknown error'}. Nothing was spent beyond any devnet fee already paid.`;
+}
+async function rpc(method, params) {
+  const r = await fetch(DEVNET_RPC, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message || 'Devnet RPC error');
+  return j.result;
+}
+
+let provider = null;
+let walletAddress = null;
+
+function detectProvider() {
+  if (window.phantom?.solana?.isPhantom) return window.phantom.solana;
+  if (window.solana?.isPhantom || window.solana?.signTransaction) return window.solana;
+  return null;
+}
+
+async function refreshBalance() {
+  if (!walletAddress) return null;
+  const { value } = await rpc('getBalance', [walletAddress]);
+  const sol = value / 1e9;
+  $('fund-note').innerHTML = sol >= MIN_BALANCE_SOL
+    ? `Balance: <b>${sol.toFixed(3)} devnet SOL</b> — enough for rent and fees.`
+    : `Balance: <b>${sol.toFixed(3)} devnet SOL</b> — below the ~${MIN_BALANCE_SOL} needed. <a href="https://faucet.solana.com/" target="_blank" rel="noopener">Open the Solana faucet</a>, paste your address, request 1 SOL, then tap Connect again to refresh.`;
+  $('step-fund').classList.toggle('done', sol >= MIN_BALANCE_SOL);
+  return sol;
+}
+
+$('connect').addEventListener('click', async () => {
+  try {
+    provider = detectProvider();
+    if (!provider) {
+      setStatus('No Solana wallet found in this browser. Install Phantom, switch it to Devnet (Settings → Developer Settings), then reload this page. Asterfall will never ask for your seed phrase.', true);
+      return;
+    }
+    const resp = await provider.connect();
+    walletAddress = (resp?.publicKey || provider.publicKey)?.toString();
+    if (!walletAddress) throw new Error('Wallet connected but returned no address.');
+    $('connect').textContent = `Connected: ${walletAddress.slice(0, 4)}…${walletAddress.slice(-4)} (devnet)`;
+    $('step-connect').classList.add('done');
+    $('connect-note').textContent = `Connected as ${walletAddress}. This page sends the launch to devnet only — no real funds.`;
+    setStatus('');
+    await refreshBalance();
+  } catch (e) {
+    setStatus(friendlyError(e), true);
+  }
+});
+
+let launching = false;
+$('launch').addEventListener('click', async () => {
+  if (launching) return;
+  const name = $('tname').value.trim();
+  const symbol = $('tsym').value.trim().toUpperCase();
+  if (!name || name.length > 32) return setStatus('Give your devnet token a name (32 characters max).', true);
+  if (!/^[A-Z0-9]{1,10}$/.test(symbol)) return setStatus('Symbol must be 1–10 letters/numbers, e.g. ASTAR.', true);
+  if (!provider || !walletAddress) return setStatus('Connect your wallet first (step 1). Devnet only — no real funds.', true);
+
+  launching = true;
+  $('launch').disabled = true;
+  try {
+    const balance = await refreshBalance();
+    if (balance != null && balance < MIN_BALANCE_SOL) {
+      throw new Error(`insufficient devnet SOL: ${balance.toFixed(3)} of ~${MIN_BALANCE_SOL} needed`);
+    }
+
+    setStatus('Loading Meteora DBC SDK…');
+    const [kit, dbc, web3, bufferMod] = await Promise.all([
+      import('https://esm.sh/@solana/kit@8.7.0'),
+      import('https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@3.0.1?deps=@solana/kit@8.7.0'),
+      import('https://esm.sh/@solana/web3.js@1.98.4'),
+      import('https://esm.sh/buffer@6.0.3'),
+    ]);
+    const { Buffer } = bufferMod;
+    const { Keypair, PublicKey, Transaction, TransactionInstruction, ComputeBudgetProgram } = web3;
+
+    // Ephemeral keypairs for the config and mint accounts. Generated here,
+    // used to co-sign this one devnet transaction, then discarded.
+    const configKp = Keypair.generate();
+    const baseMintKp = Keypair.generate();
+    const walletSigner = kit.createNoopSigner(kit.address(walletAddress));
+    const configSigner = kit.createNoopSigner(kit.address(configKp.publicKey.toBase58()));
+    const baseMintSigner = kit.createNoopSigner(kit.address(baseMintKp.publicKey.toBase58()));
+
+    setStatus('Building your devnet curve…');
+    const curveConfig = dbc.buildCurveWithMarketCap({
+      token: {
+        tokenType: 0, // SPL token
+        tokenBaseDecimal: 6,
+        tokenQuoteDecimal: 9,
+        tokenAuthorityOption: 1, // immutable
+        totalTokenSupply: 1_000_000_000,
+        leftover: 0,
+      },
+      fee: {
+        baseFeeParams: {
+          baseFeeMode: 0, // linear scheduler, fixed here (0 periods)
+          feeSchedulerParam: { startingFeeBps: 100, endingFeeBps: 100, numberOfPeriod: 0, totalDuration: 0 },
+        },
+        dynamicFeeEnabled: false,
+        collectFeeMode: 0, // quote token
+        creatorTradingFeePercentage: 0,
+        poolCreationFee: 0,
+        enableFirstSwapWithMinFee: false,
+      },
+      migration: {
+        migrationOption: 1, // DAMM v2
+        migrationFeeOption: 0, // fixed 25 bps migrated pool fee
+        migrationFee: { feePercentage: 0, creatorFeePercentage: 0 },
+      },
+      liquidityDistribution: {
+        partnerLiquidityPercentage: 50,
+        partnerPermanentLockedLiquidityPercentage: 50,
+        creatorLiquidityPercentage: 0,
+        creatorPermanentLockedLiquidityPercentage: 0,
+      },
+      lockedVesting: {
+        totalLockedVestingAmount: 0, numberOfVestingPeriod: 0,
+        cliffUnlockAmount: 0, totalVestingDuration: 0, cliffDurationFromMigrationTime: 0,
+      },
+      activationType: 1, // timestamp
+      initialMarketCap: 10, // SOL-denominated, devnet rehearsal size
+      migrationMarketCap: 100,
+    });
+
+    const rpcClient = kit.createSolanaRpc(DEVNET_RPC);
+    const client = new dbc.DynamicBondingCurveClient(rpcClient);
+    const metadataUri = `${location.origin}/api/metadata?name=${encodeURIComponent(name)}&symbol=${encodeURIComponent(symbol)}`;
+    const { instructions } = await client.partner.createConfigAndPool({
+      payer: walletSigner,
+      config: configSigner,
+      feeClaimer: kit.address(walletAddress),
+      leftoverReceiver: kit.address(walletAddress),
+      quoteMint: kit.address('So11111111111111111111111111111111111111112'), // wrapped SOL
+      ...curveConfig,
+      preCreatePoolParam: {
+        baseMint: baseMintSigner,
+        name, symbol, uri: metadataUri,
+        poolCreator: walletSigner,
+      },
+    });
+
+    // Kit instructions -> web3.js instructions for the wallet.
+    // Kit AccountRole: 0 readonly, 1 writable, 2 readonly signer, 3 writable signer.
+    const tx = new Transaction();
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 600_000 }));
+    for (const ix of instructions) {
+      tx.add(new TransactionInstruction({
+        programId: new PublicKey(ix.programAddress),
+        keys: (ix.accounts || []).map((a) => ({
+          pubkey: new PublicKey(a.address),
+          isSigner: a.role >= 2,
+          isWritable: a.role === 1 || a.role === 3,
+        })),
+        data: Buffer.from(ix.data || []),
+      }));
+    }
+    const { value: latest } = await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }]);
+    tx.recentBlockhash = latest.blockhash;
+    tx.feePayer = new PublicKey(walletAddress);
+    tx.partialSign(configKp, baseMintKp);
+
+    // Simulate on devnet before asking for a signature, so config errors
+    // surface here in plain words instead of inside the wallet.
+    setStatus('Simulating on devnet (no signature yet)…');
+    const sim = await rpc('simulateTransaction', [
+      Buffer.from(tx.serialize({ requireAllSignatures: false })).toString('base64'),
+      { encoding: 'base64', sigVerify: false, commitment: 'confirmed' },
+    ]);
+    if (sim.value.err) {
+      const logs = (sim.value.logs || []).slice(-3).join(' · ');
+      throw new Error(`Devnet simulation failed: ${JSON.stringify(sim.value.err)}${logs ? ' — ' + logs : ''}`);
+    }
+
+    setStatus('Approve the devnet launch in your wallet — no real funds.');
+    const signed = await provider.signTransaction(tx);
+    const signature = await rpc('sendTransaction', [
+      Buffer.from(signed.serialize()).toString('base64'),
+      { encoding: 'base64', preflightCommitment: 'confirmed' },
+    ]);
+
+    setStatus('Sent to devnet. Waiting for confirmation…');
+    let confirmed = false;
+    for (let i = 0; i < 40 && !confirmed; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const st = await rpc('getSignatureStatuses', [[signature], { searchTransactionHistory: true }]).catch(() => null);
+      const s = st?.value?.[0];
+      if (s?.err) throw new Error(`Devnet transaction failed on-chain: ${JSON.stringify(s.err)}`);
+      if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) confirmed = true;
+    }
+    if (!confirmed) throw new Error('blockhash expired or devnet is slow — check the transaction link below before retrying.');
+
+    const mint = baseMintKp.publicKey.toBase58();
+    const config = configKp.publicKey.toBase58();
+    let pool = null;
+    if (typeof dbc.deriveDbcPoolAddress === 'function') {
+      try {
+        const derived = await dbc.deriveDbcPoolAddress(
+          kit.address(config), kit.address(mint),
+          kit.address('So11111111111111111111111111111111111111112'));
+        pool = String(derived);
+      } catch { /* verdict lookup by mint covers it */ }
+    }
+
+    setStatus('');
+    $('result').innerHTML =
+      '<article class="card"><h2>Launched on devnet — no real funds</h2>' +
+      `<p class="kv"><b>${esc(symbol)}</b> · ${esc(name)}<br>` +
+      `<b>Mint:</b> <a href="${solscan('token', mint)}" target="_blank" rel="noopener">${mint}</a><br>` +
+      (pool ? `<b>DBC pool:</b> <a href="${solscan('account', pool)}" target="_blank" rel="noopener">${pool}</a><br>` : '') +
+      `<b>Config:</b> <a href="${solscan('account', config)}" target="_blank" rel="noopener">${config}</a><br>` +
+      `<b>Launch transaction:</b> <a href="${solscan('tx', signature)}" target="_blank" rel="noopener">${signature}</a></p>` +
+      '<button class="go" id="verdict-btn" type="button">Get Asterfall verdict on my launch</button>' +
+      '<div id="verdict-out"></div></article>';
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    refreshBalance().catch(() => {});
+
+    $('verdict-btn').addEventListener('click', async () => {
+      const out = $('verdict-out');
+      out.innerHTML = '<p class="meta">Reading your devnet curve on-chain…</p>';
+      try {
+        const q = new URLSearchParams({ network: 'devnet', mint, name, symbol });
+        if (pool) q.set('pool', pool);
+        const r = await fetch('/api/verdict?' + q.toString());
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Verdict unavailable yet — devnet may still be indexing. Try again in a few seconds.');
+        const color = d.verdict.state === 'graduation' ? 'var(--green)' : d.verdict.state === 'wait' ? 'var(--gold)' : 'var(--red)';
+        out.innerHTML =
+          `<div class="verdict ${d.verdict.state}"><div class="dot"></div><div>` +
+          `<div class="vtitle">${esc(d.verdict.title)}</div><div class="vwhy">${esc(d.verdict.why)}</div></div></div>` +
+          `<div class="bar"><div class="fill" style="width:${Math.min(100, d.curve.progressPct)}%;background:${color}"></div></div>` +
+          `<div class="barlab"><span>DBC curve (devnet)</span><span>${d.curve.progressPct.toFixed(0)}% to graduation · fee ${d.fee.nowPct.toFixed(2)}%</span></div>` +
+          `<p class="meta">Reserve ${d.curve.reserve} of ${d.curve.threshold} SOL to migration. ` +
+          d.receipts.map((rc) => `<a href="${esc(rc.url)}" target="_blank" rel="noopener">${esc(rc.label)} ↗</a>`).join(' · ') +
+          `<br>Sources: ${esc(d.sources.join(' · '))}` +
+          (d.partial?.length ? `<br>${esc(d.partial.join(' '))}` : '') + '</p>';
+      } catch (e) {
+        out.innerHTML = `<p class="meta" style="color:var(--red)">${esc(e.message)}</p>`;
+      }
+    });
+  } catch (e) {
+    setStatus(friendlyError(e), true);
+  } finally {
+    launching = false;
+    $('launch').disabled = false;
+  }
+});
+</script>
+</body>
+</html>
