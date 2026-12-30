@@ -280,12 +280,14 @@ async function devnetVerdict(req, res, mint, poolParam, cacheKey) {
       virtualPool = Array.isArray(found) ? found[0] : found;
       poolAddress = virtualPool?.address || virtualPool?.publicKey || poolAddress;
     }
-    if (!virtualPool?.poolState) {
+    // getPool returns { poolState }; getPoolByBaseMint returns
+    // { publicKey, account: { poolState } } — accept both shapes.
+    const ps = virtualPool?.poolState || virtualPool?.account?.poolState;
+    if (!ps) {
       return res.status(404).json({
         error: 'No devnet DBC pool found for that mint yet. If you just launched, wait a few seconds and try again.',
       });
     }
-    const ps = virtualPool.poolState;
     const config = await client.state.getPoolConfig(ps.config);
     if (!config) return res.status(502).json({ error: 'Devnet pool config could not be read. Try again in a minute.' });
 
