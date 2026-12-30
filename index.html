@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asterfall — Launch Vigil</title>
+<meta name="description" content="Every launch is a falling star. Asterfall shows whether a Meteora DBC launch graduates or burns out — curve, fees, creator and holders, with receipts — before you buy the curve.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4c5 1 9 4 11.5 9' stroke='%23b7791f' stroke-width='1.8' fill='none' stroke-linecap='round' opacity='.5'/%3E%3Cpath d='M17.8 12.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5z' fill='%23b7791f'/%3E%3C/svg%3E">
+<style>
+:root{--gold:#b7791f;--goldbg:#fdf3e0;--green:#177245;--greenbg:#e6f4ec;--red:#b3261e;--redbg:#fdecea;
+--ink:#1c1a17;--muted:#6b665e;--line:#e6e1d8;--surface:#fffdf9;--bg:#faf7f1;--mutedbg:#f1ece2}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);flex:none}
+.name{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{font-size:11.5px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+.pill{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--surface)}
+h1{font-size:30px;line-height:1.18;letter-spacing:-.02em;margin:22px 0 8px}
+.lede{color:var(--muted);margin:0 0 18px;font-size:16.5px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:13px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+button.go{padding:13px 18px;border-radius:11px;border:1px solid var(--gold);background:var(--gold);color:#fff;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+button.go:disabled{opacity:.55;cursor:wait}
+.live{margin:18px 0 4px}
+.live-lab{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13.5px;cursor:pointer}
+.chip b{font-weight:650}.chip span{color:var(--muted)}
+.chip:hover{border-color:var(--gold)}
+.status{margin:16px 0 0;color:var(--muted);font-size:14.5px;min-height:1.4em}
+.status.err{color:var(--red)}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px;margin-top:14px;scroll-margin-top:14px}
+.tok{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tok .sym{font-size:19px;font-weight:700}
+.tok .nm{color:var(--muted);font-size:14px}
+.tok .age{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.verdict{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:13px 14px}
+.verdict.graduation{background:var(--greenbg)}.verdict.wait{background:var(--goldbg)}.verdict.burnout{background:var(--redbg)}
+.dot{width:13px;height:13px;border-radius:50%;margin-top:5px;flex:none}
+.graduation .dot{background:var(--green)}.wait .dot{background:var(--gold)}.burnout .dot{background:var(--red)}
+.vtitle{font-size:19px;font-weight:700;line-height:1.25}
+.vwhy{font-size:14.5px;color:#45413a;margin-top:3px}
+.bar{height:9px;border-radius:999px;background:var(--mutedbg);margin:16px 0 6px;overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .4s ease}
+.barlab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.metric{border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.mlab{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.mval{font-size:19px;font-weight:700;margin-top:3px}
+.mnote{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.flags{margin:16px 0 0;padding:0;list-style:none}
+.flags li{display:flex;gap:9px;font-size:14px;line-height:1.5;padding:6px 0;border-top:1px solid var(--line)}
+.fdot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none}
+.fdot.good{background:var(--green)}.fdot.warn{background:var(--gold)}.fdot.bad{background:var(--red)}.fdot.unknown{background:#b9b2a6}
+.receipts{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+.rlab{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.receipts a{display:block;font-size:14px;color:var(--gold);text-decoration:none;line-height:1.9}
+.receipts a:hover{text-decoration:underline}
+.meta{font-size:12.5px;color:var(--muted);margin-top:13px;line-height:1.6}
+.partial{color:var(--gold)}
+section{margin-top:34px}
+h2{font-size:19px;letter-spacing:-.01em;margin:0 0 10px}
+section p,section li{color:#45413a;font-size:15px}
+.states{display:grid;gap:10px}
+.state{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:13px 15px;display:flex;gap:11px}
+.state .dot{margin-top:6px}
+.state b{display:block;font-size:15.5px}
+.state span{color:var(--muted);font-size:14px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px;line-height:1.65}
+@media(max-width:480px){h1{font-size:26px}.grid{grid-template-columns:1fr 1fr}.mval{font-size:17px}button.go{padding:13px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4c5 1 9 4 11.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/><path d="M5.5 3.5c4.6 1.2 8.4 4.2 10.7 8.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><path d="M17.8 12.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5z" fill="currentColor"/></svg></div>
+    <div><div class="name">Asterfall</div><div class="sub">Launch Vigil</div></div>
+    <div class="pill">Meteora DBC</div>
+  </header>
+
+  <h1>Every launch is a falling star.</h1>
+  <p class="lede">Paste a Meteora launch. Asterfall shows whether this one graduates or burns out — curve, fees, creator and holders, with receipts — before you buy the curve.</p>
+
+  <form class="row" id="form">
+    <input id="mint" placeholder="Paste token mint…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Token mint">
+    <button class="go" id="go" type="submit">Get verdict</button>
+  </form>
+
+  <div class="live" id="live" hidden>
+    <div class="live-lab">Live on the curve now — tap one</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <p class="status" id="status" role="status"></p>
+  <div id="result"></div>
+
+  <section>
+    <h2>How a verdict reads</h2>
+    <div class="states">
+      <div class="state"><div class="dot" style="background:var(--green)"></div><div><b>On track to graduate</b><span>Reserve close to the migration threshold, fee settled, no concentration or creator red flag in the check.</span></div></div>
+      <div class="state"><div class="dot" style="background:var(--gold)"></div><div><b>Wait</b><span>Either the early-launch fee is still decaying — the same buy costs less later — or the curve has not proven it can fill yet.</span></div></div>
+      <div class="state"><div class="dot" style="background:var(--red)"></div><div><b>Burnout risk — walk away</b><span>Concentrated holders, a creator who already sold out, or a curve that stalled far from graduation.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Honest limits</h2>
+    <p>I read the curve, reserve, fee config and creator directly from Solana through Meteora's official DBC SDK. Holder concentration comes from RugCheck with pool vaults excluded; price and hourly buys/sells from DexScreener; creator-sell counts from a third-party DBC index with a recent window only. Every verdict lists its sources and fetch time, and anything I could not read is labelled unavailable — never filled in.</p>
+    <p>A verdict is a reading of the launch's current shape, not a prediction and not financial advice. Most Meteora launches use a fixed fee, so the decaying-fee warning only fires when a launch actually configured a fee scheduler. There is no baseline percentile yet: I would rather ship without one than fake a sample. No wallet connection, no custody, no trading — Asterfall only reads.</p>
+  </section>
+
+  <footer>
+    I built Asterfall alone for Meteora Shipmas. Team GovMind.<br>
+    Data: Solana RPC + official Meteora DBC SDK · Meteora pool index · DexScreener · RugCheck · DBC Flow index.
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>n==null?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const pct=(n,d=1)=>n==null?'—':Number(n).toFixed(d)+'%';
+function ageText(min){if(min==null)return'';if(min<60)return Math.max(1,Math.round(min))+' min old';if(min<1440)return (min/60).toFixed(1)+' h old';return (min/1440).toFixed(1)+' d old';}
+function feeNote(f){
+  if(f.decaying){
+    let when='';
+    if(f.pointsToFloor!=null){
+      const secs=f.activationType===1?f.pointsToFloor:f.pointsToFloor*0.4;
+      when=secs<120?' Floor in ~'+Math.max(1,Math.round(secs))+'s.':secs<7200?' Floor in ~'+Math.round(secs/60)+' min.':' Floor in ~'+(secs/3600).toFixed(1)+' h.';
+    }
+    return 'Decaying from '+pct(f.startPct)+' toward '+pct(f.endPct,2)+'.'+when;
+  }
+  if(f.schedulerConfigured)return 'Fee schedule finished — now at its floor of '+pct(f.endPct,2)+'.';
+  return 'Fixed fee for this launch — no decay to wait for.';
+}
+function render(d){
+  const v=d.verdict,c=d.curve,f=d.fee,h=d.holders,a=d.activity,t=d.token;
+  const color=v.state==='graduation'?'var(--green)':v.state==='wait'?'var(--gold)':'var(--red)';
+  const creatorVal=h.creatorHoldingPct==null?'Unknown':h.creatorHoldingPct<0.1?'Almost none':pct(h.creatorHoldingPct);
+  const creatorNote=(a.devSells!=null?a.devSells+' creator sell'+(a.devSells===1?'':'s')+' in the trade index. ':'')
+    +(h.totalHolders!=null?fmt(h.totalHolders,0)+' holders total.':'');
+  $('result').innerHTML=
+  '<article class="card" id="card">'+
+    '<div class="tok"><span class="sym">'+esc(t.symbol||'Launch')+'</span><span class="nm">'+esc(t.name)+'</span>'+
+    '<span class="age">'+esc(ageText(a.ageMinutes))+(t.priceUsd?' · $'+Number(t.priceUsd).toPrecision(3):'')+'</span></div>'+
+    '<div class="verdict '+v.state+'"><div class="dot"></div><div><div class="vtitle">'+esc(v.title)+'</div>'+
+    '<div class="vwhy">'+esc(v.why)+'</div></div></div>'+
+    '<div class="bar"><div class="fill" style="width:'+Math.min(100,c.progressPct)+'%;background:'+color+'"></div></div>'+
+    '<div class="barlab"><span>DBC curve</span><span>'+pct(c.progressPct,0)+' to graduation</span></div>'+
+    '<div class="grid">'+
+      '<div class="metric"><div class="mlab">Curve progress</div><div class="mval">'+pct(c.progressPct,0)+'</div>'+
+      '<div class="mnote">'+fmt(c.reserve)+' of '+fmt(c.threshold)+' '+esc(t.quoteSymbol)+' to migration'+(c.migrated?' — migrated':'')+'</div></div>'+
+      '<div class="metric"><div class="mlab">Fee right now</div><div class="mval">'+pct(f.nowPct,2)+'</div>'+
+      '<div class="mnote">'+esc(feeNote(f))+'</div></div>'+
+      '<div class="metric"><div class="mlab">Top 10 holders</div><div class="mval">'+(h.top10Pct==null?'Unavailable':pct(h.top10Pct,0))+'</div>'+
+      '<div class="mnote">'+(h.top10Pct==null?'Holder data did not answer for this check.':'Pool vaults excluded.'+(h.largestPct!=null?' Largest wallet '+pct(h.largestPct)+'.':''))+'</div></div>'+
+      '<div class="metric"><div class="mlab">Creator</div><div class="mval">'+creatorVal+'</div>'+
+      '<div class="mnote">'+esc(creatorNote||'Creator balance unavailable.')+'</div></div>'+
+    '</div>'+
+    '<ul class="flags">'+v.flags.map(fl=>'<li><span class="fdot '+fl.level+'"></span><span>'+esc(fl.text)+'</span></li>').join('')+'</ul>'+
+    '<div class="receipts"><div class="rlab">Receipts</div>'+
+      d.receipts.map(r=>'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.label)+' ↗</a>').join('')+
+    '</div>'+
+    '<p class="meta">Read '+esc(new Date(d.fetchedAt).toLocaleTimeString())+' · Sources: '+esc(d.sources.join(' · '))+
+    (d.partial&&d.partial.length?'<br><span class="partial">'+esc(d.partial.join(' '))+'</span>':'')+'</p>'+
+  '</article>';
+  $('card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let busy=false;
+async function verdict(mint){
+  if(busy||!mint)return;busy=true;
+  $('go').disabled=true;$('status').className='status';
+  $('status').textContent='Reading the curve on-chain…';
+  try{
+    const r=await fetch('/api/verdict?mint='+encodeURIComponent(mint));
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Could not read that launch.');
+    $('status').textContent='';
+    render(d);
+    history.replaceState(null,'','?mint='+encodeURIComponent(mint));
+  }catch(e){
+    $('status').className='status err';$('status').textContent=e.message;
+  }finally{busy=false;$('go').disabled=false;}
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();verdict($('mint').value.trim());});
+(async()=>{
+  const q=new URLSearchParams(location.search).get('mint');
+  try{
+    const r=await fetch('/api/launches');const d=await r.json();
+    if(d.launches&&d.launches.length){
+      $('live').hidden=false;
+      $('chips').innerHTML=d.launches.map(l=>'<button type="button" class="chip" data-mint="'+esc(l.mint)+'"><b>'+esc(l.symbol||'Launch')+'</b> <span>'+l.progress+'% to graduation</span></button>').join('');
+      document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{$('mint').value=ch.dataset.mint;verdict(ch.dataset.mint);});
+      if(!q){$('mint').value=d.launches[0].mint;verdict(d.launches[0].mint);return;}
+    }
+  }catch(e){/* picker is optional */}
+  if(q){$('mint').value=q;verdict(q);}
+})();
+</script>
+</body>
+</html>
